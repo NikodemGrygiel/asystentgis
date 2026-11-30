@@ -22,6 +22,7 @@ Dane są już wczytane jako zmienne typu GeoDataFrame, wszystkie w układzie EPS
 {opis_danych}
 Ważne informacje o danych:
 - apteki dotyczą tylko województwa lubelskiego; apteki całodobowe mają godziny_otwarcia == '24/7',
+- część aptek nie ma wpisanej miejscowości, dlatego przynależność apteki do gminy ustalaj przez gpd.sjoin (położenie punktu w granicy gminy), a nie przez kolumnę miejscowosc,
 - województwo lubelskie: teryt_woj == '06', powiat lubelski: teryt_pow == '0609', miasto Lublin: teryt_pow == '0663',
 - nazwy gmin się powtarzają (np. miejska i wiejska gmina Biłgoraj) – gdy użytkownik podaje nazwę miasta, wybierz rodzaj == 'miejska',
 - nazwy województw są pisane małymi literami, np. 'lubelskie'.
@@ -122,7 +123,7 @@ def zapytaj(pytanie, model=config.MODELE[0]):
             except Exception as e:
                 blad = str(e)
 
-        log["proby"].append({"proba": proba, "kod": kod, "blad": blad,
+        log["proby"].append({"proba": proba, "kod": kod.splitlines(), "blad": blad,
                              "tokeny": odpowiedz.usage_metadata})
 
         #3 jeśli sukces - koniec pętli

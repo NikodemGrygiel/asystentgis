@@ -1,5 +1,7 @@
 // mapa
 const map = L.map('map').setView([51.25, 22.57], 11);
+// przyciski + i - przenosimy na prawą stronę, żeby nie zasłaniał ich panel
+map.zoomControl.setPosition('topright');
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© OpenStreetMap'
 }).addTo(map);
