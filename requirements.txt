@@ -1,15 +1,15 @@
-# Serwer WWW
+# serwer WWW
 flask
 python-dotenv
 
-# Przetwarzanie danych przestrzennych
+# przetwarzanie danych 
 geopandas
 pandas
 shapely
 
-# Komunikacja z modelami językowymi (Groq, przez API zgodne z OpenAI)
+# komunikacja z modelami językowymi (Groq, przez API zgodne z OpenAI)
 langchain-core
 langchain-openai
 
-# Testy automatyczne
+# testy
 pytest

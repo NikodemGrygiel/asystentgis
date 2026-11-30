@@ -1,18 +1,18 @@
-# Środowisko wirtualne Pythona
+# środowisko wirtualne pythona
 venv/
 
-# Pliki tymczasowe Pythona
+# pliki tymczasowe pythona
 __pycache__/
 *.pyc
 .pytest_cache/
 
-# Klucz API – nigdy nie trafia do repozytorium
+# klucz API – nigdy nie trafia do repozytorium
 .env
 
-# Dane (duże pliki) i logi zapytań
+# dane (duże pliki) i logi zapytań
 data/
 logs/
 
-# Pliki systemowe
+# pliki systemowe
 .DS_Store
 .vscode/

@@ -1,7 +1,4 @@
-"""Serwer Flask: wyświetla stronę i przekazuje pytania do agenta.
-
-Uruchomienie: python app.py, potem w przeglądarce http://127.0.0.1:8080
-"""
+#Serwer Flask: wyświetla stronę i przekazuje pytania do agenta.
 
 from flask import Flask, jsonify, request, send_from_directory
 

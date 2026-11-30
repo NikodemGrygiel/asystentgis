@@ -1,4 +1,4 @@
-"""Agent: model językowy pisze kod, aplikacja go wykonuje, a w razie błędu model poprawia kod."""
+# agent: model językowy pisze kod, aplikacja go wykonuje - w razie błędu model poprawia kod
 
 import json
 import time
@@ -13,7 +13,7 @@ from langchain_openai import ChatOpenAI
 import config
 from dane import opisz_dane, wczytaj_dane
 
-# Dane wczytujemy raz, przy starcie aplikacji
+# najpierw wczytujemy dane 
 DANE = wczytaj_dane()
 
 PROMPT = """Jesteś asystentem GIS. Zamieniasz pytanie użytkownika na kod w Pythonie (GeoPandas).
@@ -40,13 +40,13 @@ Zasady:
 
 
 def wyczysc_kod(odpowiedz):
-    """Usuwa znaczniki Markdown (```python ... ```), które modele często dodają."""
+    # usuwa zbędne '''python''' - modele lubią to dodawać
     kod = odpowiedz.replace("```python", "").replace("```", "")
     return kod.strip()
 
 
 def wykonaj_kod(kod):
-    """Wykonuje kod modelu na kopiach danych. Zwraca (result, summary, błąd)."""
+    #Wykonuje kod modelu na kopiach danych. Zwraca (result, summary, błąd).
     zmienne = {"gpd": gpd, "pd": pd}
     for nazwa, warstwa in DANE.items():
         zmienne[nazwa] = warstwa.copy()   # kopia, żeby kod nie zepsuł danych na kolejne pytania
@@ -54,7 +54,7 @@ def wykonaj_kod(kod):
     try:
         exec(kod, zmienne)
     except Exception:
-        # Ostatnie linie komunikatu wystarczą modelowi do poprawki
+        # ostatnie linie komunikatu wystarczą modelowi do poprawki
         return None, None, traceback.format_exc()[-1500:]
 
     if "result" not in zmienne:
@@ -63,11 +63,11 @@ def wykonaj_kod(kod):
 
 
 def przygotuj_wynik(result):
-    """Zamienia result na dane, które przeglądarka potrafi wyświetlić."""
+    # zamienia wynik na dane, które przeglądarka sobie wyświetli
     if isinstance(result, gpd.GeoDataFrame):
         if result.crs is None:
             raise ValueError("Wynik nie ma układu współrzędnych (crs).")
-        # Leaflet potrzebuje współrzędnych w stopniach (EPSG:4326)
+        # zamiana na 4326 bo leaflet tego potrzebuje
         mapa = result.to_crs(4326).drop(columns=["index_right"], errors="ignore")
         return {"typ": "mapa", "dane": json.loads(mapa.to_json())}
 
@@ -81,7 +81,7 @@ def przygotuj_wynik(result):
 
 
 def zapisz_log(log):
-    """Zapisuje przebieg zapytania do pliku logs/RRRR-MM-DD_GG-MM-SS.json."""
+    # zapisuje wszystkie zapytania do folderu z logami
     config.FOLDER_LOGOW.mkdir(exist_ok=True)
     nazwa_pliku = datetime.now().strftime("%Y-%m-%d_%H-%M-%S") + ".json"
     with open(config.FOLDER_LOGOW / nazwa_pliku, "w", encoding="utf-8") as plik:
@@ -89,7 +89,7 @@ def zapisz_log(log):
 
 
 def zapytaj(pytanie, model=config.MODELE[0]):
-    """Główna funkcja: pętla samonaprawcza. Zwraca słownik z wynikiem dla przeglądarki."""
+    # główna funkcja - pętla samonaprawcza - zwraca słownik z wynikiem dla przeglądarki
     if model not in config.MODELE:
         model = config.MODELE[0]
 
@@ -106,7 +106,7 @@ def zapytaj(pytanie, model=config.MODELE[0]):
     kod, blad = "", None
 
     for proba in range(1, config.MAX_PROB + 1):
-        # 1. Model pisze kod
+        #1 model odpowiada - pisze kod
         try:
             odpowiedz = llm.invoke(wiadomosci)
         except Exception as e:
@@ -114,7 +114,7 @@ def zapytaj(pytanie, model=config.MODELE[0]):
             break
         kod = wyczysc_kod(odpowiedz.content)
 
-        # 2. Aplikacja wykonuje kod
+        #2 aplikacja wykonuje ten kod
         result, summary, blad = wykonaj_kod(kod)
         if blad is None:
             try:
@@ -125,13 +125,13 @@ def zapytaj(pytanie, model=config.MODELE[0]):
         log["proby"].append({"proba": proba, "kod": kod, "blad": blad,
                              "tokeny": odpowiedz.usage_metadata})
 
-        # 3. Sukces – koniec pętli
+        #3 jeśli sukces - koniec pętli
         if blad is None:
             log.update(status="sukces", liczba_prob=proba, czas_s=round(time.time() - start, 2))
             zapisz_log(log)
             return {"status": "sukces", "kod": kod, "summary": summary, "model": model, **wynik}
 
-        # 4. Błąd – model dostaje swój kod i komunikat błędu
+        #4 jeśli błąd - model dostaje swój kod i komunikat błędu
         wiadomosci.append(AIMessage(content=kod))
         wiadomosci.append(HumanMessage(content=f"Kod zwrócił błąd:\n{blad}\nPopraw kod."))
 

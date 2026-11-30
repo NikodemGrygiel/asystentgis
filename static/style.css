@@ -8,7 +8,7 @@ body {
     height: 100vh;
 }
 
-/* Panel z pytaniem unosi się nad mapą */
+/*  panel z pytanią nad mapą */
 .panel {
     position: absolute;
     top: 20px;

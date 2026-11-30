@@ -1,4 +1,4 @@
-// ---------- Mapa ----------
+// mapa
 const map = L.map('map').setView([51.25, 22.57], 11);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© OpenStreetMap'
@@ -6,7 +6,7 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 let warstwaWyniku = null;
 
-// ---------- Lista modeli ----------
+// lista modeli
 fetch('/api/modele')
     .then(odp => odp.json())
     .then(modele => {
@@ -14,7 +14,7 @@ fetch('/api/modele')
         modele.forEach(m => lista.add(new Option(m, m)));
     });
 
-// Zabezpieczenie: tekst z wyniku wstawiamy jako tekst, a nie jako kod HTML
+// zabezpieczenie - tekst z wyniku wstawiamy jako tekst, a nie jako kod html
 function bezpiecznie(tekst) {
     const div = document.createElement('div');
     div.textContent = tekst ?? '';
@@ -48,7 +48,7 @@ function rysujTabele(dane) {
     return `<div class="tabela"><table><tr>${naglowek}</tr>${wiersze}</table></div>`;
 }
 
-// ---------- Wysłanie pytania ----------
+// wysłanie pytania
 async function wyslij() {
     const pytanie = document.getElementById('pytanie').value;
     const model = document.getElementById('model').value;

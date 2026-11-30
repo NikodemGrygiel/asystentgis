@@ -1,7 +1,7 @@
-"""Testy części aplikacji, które nie wymagają modelu językowego.
+# testy części aplikacji, które nie wymagają modelu językowego.
 
-Uruchomienie: pytest
-"""
+# uruchomienie: pytest
+
 
 from agent import przygotuj_wynik, wyczysc_kod, wykonaj_kod
 
