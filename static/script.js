@@ -31,7 +31,10 @@ function rysujMape(geojson) {
     if (warstwaWyniku) map.removeLayer(warstwaWyniku);
 
     warstwaWyniku = L.geoJSON(geojson, {
-        style: { color: '#ff5722', weight: 2, fillOpacity: 0.1 },
+        // styl pomarańczowy tylko dla obszarów (gminy, bufory), punkty mają własny styl niżej
+        style: obiekt => obiekt.geometry.type.includes('Polygon')
+            ? { color: '#ff5722', weight: 2, fillOpacity: 0.1 }
+            : {},
         pointToLayer: (obiekt, polozenie) => L.circleMarker(polozenie, {
             radius: 6, color: '#ffffff', weight: 2, fillColor: '#0066cc', fillOpacity: 0.9
         }),
