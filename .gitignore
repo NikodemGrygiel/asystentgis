@@ -1,0 +1,18 @@
+# Środowisko wirtualne Pythona
+venv/
+
+# Pliki tymczasowe Pythona
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Klucz API – nigdy nie trafia do repozytorium
+.env
+
+# Dane (duże pliki) i logi zapytań
+data/
+logs/
+
+# Pliki systemowe
+.DS_Store
+.vscode/

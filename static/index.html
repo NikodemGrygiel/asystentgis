@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Asystent GIS</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="panel">
+        <h3>Asystent GIS</h3>
+        <label class="wiersz-modelu">
+            Model:
+            <select id="model"></select>
+        </label>
+        <div class="wiersz-pytania">
+            <input type="text" id="pytanie" placeholder="np. Pokaż apteki w Lublinie">
+            <button id="wyslij" onclick="wyslij()">Wyślij</button>
+        </div>
+        <div id="wynik"></div>
+    </div>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/static/script.js"></script>
+</body>
+</html>

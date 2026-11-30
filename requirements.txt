@@ -1,0 +1,15 @@
+# Serwer WWW
+flask
+python-dotenv
+
+# Przetwarzanie danych przestrzennych
+geopandas
+pandas
+shapely
+
+# Komunikacja z modelami językowymi (Groq, przez API zgodne z OpenAI)
+langchain-core
+langchain-openai
+
+# Testy automatyczne
+pytest

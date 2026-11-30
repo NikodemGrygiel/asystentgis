@@ -1,0 +1,98 @@
+body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", sans-serif;
+}
+
+#map {
+    width: 100vw;
+    height: 100vh;
+}
+
+/* Panel z pytaniem unosi się nad mapą */
+.panel {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 1000;
+    width: 380px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: white;
+    padding: 16px 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.panel h3 {
+    margin-top: 0;
+}
+
+.wiersz-modelu {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.wiersz-pytania {
+    display: flex;
+    gap: 8px;
+}
+
+.wiersz-pytania input {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.wiersz-pytania button {
+    padding: 8px 14px;
+    background: #1a73e8;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.wiersz-pytania button:disabled {
+    background: #999;
+}
+
+#wynik {
+    margin-top: 14px;
+    font-size: 14px;
+}
+
+.blad {
+    color: #c62828;
+}
+
+.info {
+    color: #777;
+    font-size: 12px;
+}
+
+pre {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+
+.tabela {
+    max-height: 250px;
+    overflow: auto;
+}
+
+.tabela table {
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.tabela th, .tabela td {
+    border-bottom: 1px solid #eee;
+    padding: 4px 6px;
+    text-align: left;
+}
