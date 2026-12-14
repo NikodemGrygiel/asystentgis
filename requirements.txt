@@ -2,6 +2,9 @@
 flask
 python-dotenv
 
+# plik konfiguracyjny konfiguracja.yaml
+pyyaml
+
 # przetwarzanie danych 
 geopandas
 pandas

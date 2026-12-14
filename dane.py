@@ -1,57 +1,59 @@
-# wczytywanie danych oraz opisanie ich dla modelu aby poprawić wynik
+# wczytywanie danych i ich opis - wszystko na podstawie sekcji "warstwy" z konfiguracja.yaml
 
 import geopandas as gpd
 
-from config import FOLDER_DANYCH
+from config import FOLDER_DANYCH, UKLAD, WARSTWY
 
 
 def wczytaj_dane():
-    # wczytuje trzy warstwy i sprowadza je do wspólnej postaci
+    # wczytuje każdą warstwę opisaną w konfiguracji i sprowadza ją do wspólnej postaci
+    dane = {}
+    for nazwa, ustawienia in WARSTWY.items():
+        warstwa = gpd.read_file(FOLDER_DANYCH / ustawienia["plik"])
 
-    # apteki 
-    apteki = gpd.read_file(FOLDER_DANYCH / "apteki_lubelskie.geojson")
-    apteki = apteki[["name", "opening_hours", "addr:city", "addr:street", "geometry"]]
-    apteki = apteki.rename(columns={
-        "name": "nazwa",
-        "opening_hours": "godziny_otwarcia",
-        "addr:city": "miejscowosc",
-        "addr:street": "ulica",
-    })
-    # kilka aptek zapisano jako obrys budynku aby uprościć zamieniamy je na punkty
-    apteki["geometry"] = apteki.geometry.representative_point()
+        # zostawiamy tylko wybrane kolumny i nadajemy im nowe nazwy
+        kolumny = ustawienia["kolumny"]
+        warstwa = warstwa[list(kolumny) + ["geometry"]].rename(columns=kolumny)
 
-    # gminy
-    gminy = gpd.read_file(FOLDER_DANYCH / "gminy.shp")
-    gminy = gminy[["JPT_KOD_JE", "JPT_NAZWA_", "geometry"]]
-    gminy = gminy.rename(columns={"JPT_KOD_JE": "teryt", "JPT_NAZWA_": "nazwa"})
-    # rozbicie kodu teryt - 2 cyfry województwo, 2 powiat, 2 gmina, 1 rodzaj gminy
-    gminy["teryt_woj"] = gminy["teryt"].str[:2]
-    gminy["teryt_pow"] = gminy["teryt"].str[:4]
-    gminy["rodzaj"] = gminy["teryt"].str[-1].map(
-        {"1": "miejska", "2": "wiejska", "3": "miejsko-wiejska"}
-    )
+        # np. apteki zapisane jako obrys budynku zamieniamy na punkty
+        if ustawienia.get("na_punkty"):
+            warstwa["geometry"] = warstwa.geometry.representative_point()
 
-    # województwa
-    wojewodztwa = gpd.read_file(FOLDER_DANYCH / "wojewodztwa.shp")
-    wojewodztwa = wojewodztwa[["JPT_KOD_JE", "JPT_NAZWA_", "geometry"]]
-    wojewodztwa = wojewodztwa.rename(columns={"JPT_KOD_JE": "teryt", "JPT_NAZWA_": "nazwa"})
-
-    # wspólny układ dla wszystkich warstw - 2180
-    return {
-        "apteki": apteki.to_crs(2180),
-        "gminy": gminy.to_crs(2180),
-        "wojewodztwa": wojewodztwa.to_crs(2180),
-    }
+        # wspólny układ współrzędnych dla wszystkich warstw
+        dane[nazwa] = warstwa.to_crs(UKLAD)
+    return dane
 
 
 def opisz_dane(dane):
-    # krótki opis danych pod prompt
+    # opis danych dla modelu: opis warstwy, kolumny z przykładami i uwagi z konfiguracji
     opis = ""
     for nazwa_warstwy, warstwa in dane.items():
-        opis += f"\n{nazwa_warstwy}: {len(warstwa)} obiektów, kolumny:\n"
+        ustawienia = WARSTWY[nazwa_warstwy]
+        opis += f"\n{nazwa_warstwy} - {ustawienia['opis']}, liczba obiektów: {len(warstwa)}\n"
+
+        opis += "  kolumny:\n"
         for kolumna in warstwa.columns:
             if kolumna == "geometry":
                 continue
             przyklady = warstwa[kolumna].dropna().astype(str).unique()[:3]
-            opis += f"  - {kolumna}, np. {', '.join(przyklady)}\n"
+            opis += f"    - {kolumna}, np. {', '.join(przyklady)}\n"
+
+        uwagi = ustawienia.get("uwagi", [])
+        if uwagi:
+            opis += "  uwagi:\n"
+            for uwaga in uwagi:
+                opis += f"    - {uwaga}\n"
     return opis
+
+
+def opis_dla_uzytkownika(dane):
+    # krótka lista warstw do pokazania w panelu na stronie
+    return [
+        {
+            "nazwa": nazwa,
+            "opis": WARSTWY[nazwa]["opis"],
+            "liczba": len(warstwa),
+            "kolumny": [k for k in warstwa.columns if k != "geometry"],
+        }
+        for nazwa, warstwa in dane.items()
+    ]

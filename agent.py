@@ -16,30 +16,6 @@ from dane import opisz_dane, wczytaj_dane
 # najpierw wczytujemy dane 
 DANE = wczytaj_dane()
 
-PROMPT = """Jesteś asystentem GIS. Zamieniasz pytanie użytkownika na kod w Pythonie (GeoPandas).
-
-Dane są już wczytane jako zmienne typu GeoDataFrame, wszystkie w układzie EPSG:2180 (metry):
-{opis_danych}
-Ważne informacje o danych:
-- apteki dotyczą tylko województwa lubelskiego; apteki całodobowe mają godziny_otwarcia == '24/7',
-- część aptek nie ma wpisanej miejscowości, dlatego przynależność apteki do gminy ustalaj przez gpd.sjoin (położenie punktu w granicy gminy), a nie przez kolumnę miejscowosc,
-- w gpd.sjoin z gminami używaj tylko ich geometrii: gpd.sjoin(apteki, gmina[['geometry']]) – inaczej kolumny o tej samej nazwie (np. nazwa) dostaną końcówki _left/_right,
-- województwo lubelskie: teryt_woj == '06', powiat lubelski: teryt_pow == '0609', miasto Lublin: teryt_pow == '0663',
-- nazwy gmin się powtarzają (np. miejska i wiejska gmina Biłgoraj) – gdy użytkownik podaje nazwę miasta, wybierz rodzaj == 'miejska',
-- nazwy województw są pisane małymi literami, np. 'lubelskie'.
-
-Zasady:
-1. Nie wczytuj plików – używaj zmiennych apteki, gminy, wojewodztwa. Biblioteki gpd i pd są już zaimportowane.
-2. Wynik przypisz do zmiennej result:
-   - GeoDataFrame, gdy wynik ma być pokazany na mapie,
-   - liczba lub tekst, gdy pytanie dotyczy jednej wartości,
-   - DataFrame, gdy wynikiem jest tabela (np. ranking).
-3. Do zmiennej summary przypisz jedno zdanie po polsku z odpowiedzią.
-4. Pokazując obiekty w gminie lub buforze, dołącz do wyniku także granicę gminy/bufora (pd.concat).
-5. Nazwy porównuj dokładnie (==), nie używaj .str.contains() – 'Lublin' nie może zwrócić 'Lubliniec'.
-6. Odpowiedz wyłącznie kodem w Pythonie, bez znaczników Markdown i bez wyjaśnień.
-"""
-
 
 def wyczysc_kod(odpowiedz):
     # usuwa zbędne '''python''' - modele lubią to dodawać
@@ -99,7 +75,7 @@ def zapytaj(pytanie, model=config.MODELE[0]):
                      temperature=0, timeout=30, max_retries=1)
 
     wiadomosci = [
-        SystemMessage(content=PROMPT.format(opis_danych=opisz_dane(DANE))),
+        SystemMessage(content=config.PROMPT.replace("{opis_danych}", opisz_dane(DANE))),
         HumanMessage(content=pytanie),
     ]
     log = {"czas": datetime.now().isoformat(timespec="seconds"), "pytanie": pytanie,

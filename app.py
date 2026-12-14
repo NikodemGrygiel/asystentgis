@@ -3,7 +3,8 @@
 from flask import Flask, jsonify, request, send_from_directory
 
 import config
-from agent import zapytaj
+from agent import DANE, zapytaj
+from dane import opis_dla_uzytkownika
 
 app = Flask(__name__)
 
@@ -13,9 +14,10 @@ def strona_glowna():
     return send_from_directory("static", "index.html")
 
 
-@app.route("/api/modele")
-def modele():
-    return jsonify(config.MODELE)
+@app.route("/api/info")
+def info():
+    # lista modeli i opis dostępnych danych - strona pokazuje je w panelu
+    return jsonify({"modele": config.MODELE, "warstwy": opis_dla_uzytkownika(DANE)})
 
 
 @app.route("/api/analyze", methods=["POST"])

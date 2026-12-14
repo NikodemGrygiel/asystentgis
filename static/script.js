@@ -8,14 +8,6 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 let warstwaWyniku = null;
 
-// lista modeli
-fetch('/api/modele')
-    .then(odp => odp.json())
-    .then(modele => {
-        const lista = document.getElementById('model');
-        modele.forEach(m => lista.add(new Option(m, m)));
-    });
-
 // zabezpieczenie - tekst z wyniku wstawiamy jako tekst, a nie jako kod html
 function bezpiecznie(tekst) {
     const div = document.createElement('div');
@@ -23,10 +15,28 @@ function bezpiecznie(tekst) {
     return div.innerHTML;
 }
 
+// lista modeli i opis dostępnych danych (z pliku konfiguracja.yaml)
+fetch('/api/info')
+    .then(odp => odp.json())
+    .then(info => {
+        const lista = document.getElementById('model');
+        info.modele.forEach(m => lista.add(new Option(m, m)));
+
+        document.getElementById('warstwy').innerHTML = info.warstwy.map(w =>
+            `<li><strong>${bezpiecznie(w.nazwa)}</strong> – ${bezpiecznie(w.opis)}
+             <span class="info">(obiektów: ${w.liczba}; kolumny: ${bezpiecznie(w.kolumny.join(', '))})</span></li>`
+        ).join('');
+    })
+    .catch(() => {
+        document.getElementById('warstwy').innerHTML =
+            '<li class="blad">Nie udało się pobrać opisu danych z serwera.</li>';
+    });
+
 function pokazKod(kod) {
     return `<details><summary>Pokaż wygenerowany kod</summary><pre>${bezpiecznie(kod)}</pre></details>`;
 }
 
+// rysuje wynik na mapie, zwraca liczbę narysowanych obiektów
 function rysujMape(geojson) {
     if (warstwaWyniku) map.removeLayer(warstwaWyniku);
 
@@ -44,7 +54,11 @@ function rysujMape(geojson) {
         }
     }).addTo(map);
 
-    map.fitBounds(warstwaWyniku.getBounds());
+    // pusty wynik (0 obiektów) nie ma granic - wtedy nie przybliżamy mapy
+    const granice = warstwaWyniku.getBounds();
+    if (granice.isValid()) map.fitBounds(granice);
+
+    return geojson.features.length;
 }
 
 function rysujTabele(dane) {
@@ -64,30 +78,43 @@ async function wyslij() {
     przycisk.disabled = true;
     pole.innerHTML = '<em>Model generuje kod i wykonuje analizę...</em>';
 
+    // 1. komunikacja z serwerem - tylko tutaj może wystąpić błąd połączenia
+    let wynik;
     try {
         const odp = await fetch('/api/analyze', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ prompt: pytanie, model: model })
         });
-        const wynik = await odp.json();
-
-        if (wynik.status === 'blad') {
-            pole.innerHTML = `<p class="blad">Nie udało się: ${bezpiecznie(wynik.blad)}</p>${pokazKod(wynik.kod)}`;
+        if (!odp.ok) {
+            pole.innerHTML = `<p class="blad">Serwer zwrócił błąd (kod ${odp.status}). Szczegóły są w terminalu, w którym działa serwer.</p>`;
             return;
         }
-
-        let html = wynik.summary ? `<p><strong>${bezpiecznie(wynik.summary)}</strong></p>` : '';
-        if (wynik.typ === 'mapa') rysujMape(wynik.dane);
-        if (wynik.typ === 'tabela') html += rysujTabele(wynik.dane);
-        if (wynik.typ === 'tekst' && !wynik.summary) html += `<p>${bezpiecznie(wynik.dane)}</p>`;
-        html += `<p class="info">Model: ${bezpiecznie(wynik.model)}</p>` + pokazKod(wynik.kod);
-        pole.innerHTML = html;
+        wynik = await odp.json();
     } catch (e) {
-        pole.innerHTML = '<p class="blad">Błąd połączenia z serwerem.</p>';
+        pole.innerHTML = '<p class="blad">Brak połączenia z serwerem. Sprawdź, czy serwer jest uruchomiony (python app.py).</p>';
+        return;
     } finally {
         przycisk.disabled = false;
     }
+
+    // 2. błąd po stronie modelu (np. 5 nieudanych prób albo limit zapytań Groq)
+    if (wynik.status === 'blad') {
+        pole.innerHTML = `<p class="blad">Nie udało się: ${bezpiecznie(wynik.blad)}</p>` +
+            (wynik.kod ? pokazKod(wynik.kod) : '');
+        return;
+    }
+
+    // 3. sukces - pokazujemy odpowiedź
+    let html = wynik.summary ? `<p><strong>${bezpiecznie(wynik.summary)}</strong></p>` : '';
+    if (wynik.typ === 'mapa') {
+        const liczba = rysujMape(wynik.dane);
+        if (liczba === 0) html += '<p class="info">Brak obiektów do pokazania na mapie.</p>';
+    }
+    if (wynik.typ === 'tabela') html += rysujTabele(wynik.dane);
+    if (wynik.typ === 'tekst' && !wynik.summary) html += `<p>${bezpiecznie(wynik.dane)}</p>`;
+    html += `<p class="info">Model: ${bezpiecznie(wynik.model)}</p>` + pokazKod(wynik.kod);
+    pole.innerHTML = html;
 }
 
 document.getElementById('pytanie').addEventListener('keypress', e => {

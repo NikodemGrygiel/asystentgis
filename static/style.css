@@ -96,3 +96,23 @@ pre {
     padding: 4px 6px;
     text-align: left;
 }
+
+/* lista dostępnych danych */
+.dane {
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.dane summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.dane ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+}
+
+.dane li {
+    margin-bottom: 4px;
+}

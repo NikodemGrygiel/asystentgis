@@ -1,8 +1,10 @@
-# tutaj są wszystkie ustawienia mojej aplikacji w jednym pliku
+# ustawienia techniczne aplikacji + wczytanie pliku konfiguracja.yaml
+# (modele, dane i prompt opisujemy w konfiguracja.yaml, nie tutaj)
 
 import os
 from pathlib import Path
 
+import yaml
 from dotenv import load_dotenv
 
 # folder tam gdzie projekt
@@ -13,16 +15,16 @@ load_dotenv(FOLDER_PROJEKTU / ".env")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GROQ_URL = "https://api.groq.com/openai/v1"
 
-# modele do wyboru w aplikacji (gpt120b - najlepszy jako domyślny)
-MODELE = [
-    "openai/gpt-oss-120b",
-    "openai/gpt-oss-20b",
-    "qwen/qwen3.8-27b",
-]
-
-# maksymalna ilość prób jakie moze wykonac model
-MAX_PROB = 5
-
-# folder dane i folder z zapisanymi logami
+# folder z danymi i folder z zapisanymi logami
 FOLDER_DANYCH = FOLDER_PROJEKTU / "data"
 FOLDER_LOGOW = FOLDER_PROJEKTU / "logs"
+
+# plik konfiguracyjny - zamieniamy go na słownik Pythona
+with open(FOLDER_PROJEKTU / "konfiguracja.yaml", encoding="utf-8") as plik:
+    KONFIGURACJA = yaml.safe_load(plik)
+
+MODELE = KONFIGURACJA["modele"]
+MAX_PROB = KONFIGURACJA["max_prob"]
+UKLAD = KONFIGURACJA["uklad"]
+WARSTWY = KONFIGURACJA["warstwy"]
+PROMPT = KONFIGURACJA["prompt"]

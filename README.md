@@ -8,14 +8,23 @@ Użytkownik zadaje pytanie po polsku (np. „Pokaż apteki w Lublinie”), model
 
 | Plik | Zadanie |
 | --- | --- |
-| `app.py` | serwer Flask: strona i adresy `/api/analyze`, `/api/modele` |
-| `agent.py` | prompt, połączenie z modelem, pętla poprawek, wykonanie kodu, logi |
-| `dane.py` | wczytanie warstw i ich opis dla modelu |
-| `config.py` | ustawienia (modele, liczba prób, foldery) |
+| `konfiguracja.yaml` | modele, opis warstw danych i prompt – tu opisujesz własne dane |
+| `app.py` | serwer Flask: strona i adresy `/api/analyze`, `/api/info` |
+| `agent.py` | połączenie z modelem, pętla poprawek, wykonanie kodu, logi |
+| `dane.py` | wczytanie warstw z konfiguracji i ich opis dla modelu i użytkownika |
+| `config.py` | ustawienia techniczne (klucz API, foldery) i wczytanie `konfiguracja.yaml` |
 | `static/` | strona: `index.html`, `style.css`, `script.js` (mapa Leaflet) |
 | `tests/` | testy (`pytest`) |
 | `data/` | dane: apteki (OSM), gminy i województwa (PRG) – nie są w repozytorium |
 | `logs/` | zapis każdego zapytania w formacie JSON |
+
+## Własne dane
+
+Aplikacja nie ma w kodzie nic o konkretnych danych. Aby użyć innych danych:
+
+1. wrzuć pliki (GeoJSON, SHP, GPKG…) do folderu `data/`,
+2. w `konfiguracja.yaml` w sekcji `warstwy` dopisz dla każdej warstwy: plik, opis, kolumny (nazwa w pliku → nowa nazwa) i ewentualne uwagi dla modelu,
+3. uruchom aplikację ponownie.
 
 ## Uruchomienie
 

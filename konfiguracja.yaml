@@ -1,0 +1,88 @@
+# Konfiguracja Asystenta GIS
+#
+# Tutaj opisujesz modele, dane i prompt. Kod aplikacji nie wie nic o aptekach
+# ani gminach - wszystko o danych jest w tym pliku. Żeby użyć innych danych:
+# wrzuć pliki do folderu data/ i opisz je w sekcji "warstwy".
+
+
+# modele do wyboru w aplikacji (pierwszy jest domyślny)
+modele:
+  - openai/gpt-oss-120b
+  - openai/gpt-oss-20b
+  - qwen/qwen3.8-27b
+
+# ile razy model może poprawiać swój kod
+max_prob: 5
+
+# układ współrzędnych, do którego przeliczane są wszystkie warstwy (2180 = PL-1992, metry)
+uklad: 2180
+
+
+# WARSTWY DANYCH
+# Nazwa warstwy (np. apteki) to nazwa zmiennej w kodzie, który pisze model.
+#   plik       - plik w folderze data/ (GeoJSON, SHP, GPKG...)
+#   opis       - krótki opis, widoczny dla użytkownika w panelu i dla modelu
+#   kolumny    - które kolumny zostawić i jak je nazwać ("nazwa w pliku": nowa_nazwa)
+#   na_punkty  - (opcjonalnie) true = zamień obrysy na punkty, np. apteki zapisane jako budynek
+#   uwagi      - (opcjonalnie) wskazówki dla modelu, których nie widać w samych danych
+
+warstwy:
+
+  apteki:
+    plik: apteki_lubelskie.geojson
+    opis: Apteki w województwie lubelskim (OpenStreetMap)
+    kolumny:
+      "name": nazwa
+      "opening_hours": godziny_otwarcia
+      "addr:city": miejscowosc
+      "addr:street": ulica
+    na_punkty: true
+    uwagi:
+      - apteki są tylko z województwa lubelskiego
+      - apteki całodobowe mają godziny_otwarcia == '24/7'
+      - część aptek nie ma wpisanej miejscowości, dlatego przynależność apteki do gminy ustalaj przez gpd.sjoin (położenie punktu w granicy gminy), a nie przez kolumnę miejscowosc
+      - "w gpd.sjoin z gminami używaj tylko ich geometrii: gpd.sjoin(apteki, gmina[['geometry']]) - inaczej kolumny o tej samej nazwie (np. nazwa) dostaną końcówki _left/_right"
+
+  gminy:
+    plik: gminy.shp
+    opis: Granice wszystkich gmin w Polsce (PRG, GUGiK)
+    kolumny:
+      "JPT_KOD_JE": teryt
+      "JPT_NAZWA_": nazwa
+    uwagi:
+      - "teryt to 7-cyfrowy tekst: cyfry 1-2 to województwo, 3-4 powiat, 5-6 gmina, 7 rodzaj gminy"
+      - "województwo wybieraj przez teryt.str[:2] (lubelskie = '06'), powiat przez teryt.str[:4] (powiat lubelski = '0609', miasto Lublin = '0663')"
+      - "rodzaj gminy to ostatnia cyfra teryt.str[-1]: '1' = miejska, '2' = wiejska, '3' = miejsko-wiejska"
+      - nazwy gmin się powtarzają (np. miejska i wiejska gmina Biłgoraj) - gdy użytkownik podaje nazwę miasta, wybierz gminę miejską (teryt.str[-1] == '1')
+
+  wojewodztwa:
+    plik: wojewodztwa.shp
+    opis: Granice 16 województw (PRG, GUGiK)
+    kolumny:
+      "JPT_KOD_JE": teryt
+      "JPT_NAZWA_": nazwa
+    uwagi:
+      - nazwy województw są pisane małymi literami, np. 'lubelskie'
+      - teryt województwa to 2 cyfry, takie same jak pierwsze 2 cyfry teryt gmin
+
+
+# PROMPT - instrukcja dla modelu
+# W miejsce {opis_danych} aplikacja wstawia opis warstw z sekcji powyżej
+# (opis, uwagi, kolumny i przykładowe wartości).
+
+prompt: |
+  Jesteś asystentem GIS. Zamieniasz pytanie użytkownika na kod w Pythonie (GeoPandas).
+
+  Dane są już wczytane jako zmienne typu GeoDataFrame, wszystkie w układzie EPSG:2180 (metry):
+  {opis_danych}
+
+  Zasady:
+  1. Nie wczytuj plików - używaj zmiennych z danymi opisanych wyżej. Biblioteki gpd i pd są już zaimportowane.
+  2. Wynik przypisz do zmiennej result:
+     - GeoDataFrame, gdy wynik ma być pokazany na mapie,
+     - liczba lub tekst, gdy pytanie dotyczy jednej wartości,
+     - DataFrame, gdy wynikiem jest tabela (np. ranking).
+  3. Do zmiennej summary przypisz jedno zdanie po polsku z odpowiedzią.
+  4. Pokazując obiekty w obszarze (np. w gminie lub buforze), dołącz do wyniku także granicę tego obszaru (pd.concat).
+  5. Nazwy porównuj dokładnie (==), nie używaj .str.contains() - 'Lublin' nie może zwrócić 'Lubliniec'.
+  6. Odpowiedz wyłącznie kodem w Pythonie, bez znaczników Markdown i bez wyjaśnień.
