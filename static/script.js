@@ -26,6 +26,18 @@ fetch('/api/info')
             `<li><strong>${bezpiecznie(w.nazwa)}</strong> – ${bezpiecznie(w.opis)}
              <span class="info">(obiektów: ${w.liczba}; kolumny: ${bezpiecznie(w.kolumny.join(', '))})</span></li>`
         ).join('');
+
+        // przycisk dla każdego przykładowego pytania: wpisuje je w pole i wysyła
+        const przyklady = document.getElementById('przyklady');
+        info.przyklady.forEach(tekst => {
+            const przycisk = document.createElement('button');
+            przycisk.textContent = tekst;
+            przycisk.onclick = () => {
+                document.getElementById('pytanie').value = tekst;
+                wyslij();
+            };
+            przyklady.appendChild(przycisk);
+        });
     })
     .catch(() => {
         document.getElementById('warstwy').innerHTML =
@@ -48,9 +60,13 @@ function rysujMape(geojson) {
         pointToLayer: (obiekt, polozenie) => L.circleMarker(polozenie, {
             radius: 6, color: '#ffffff', weight: 2, fillColor: '#0066cc', fillOpacity: 0.9
         }),
+        // dymek ze wszystkimi atrybutami obiektu (puste pomijamy)
         onEachFeature: (obiekt, warstwa) => {
-            const nazwa = obiekt.properties.nazwa || 'Obiekt';
-            warstwa.bindPopup(bezpiecznie(nazwa));
+            const wiersze = Object.entries(obiekt.properties)
+                .filter(([klucz, wartosc]) => wartosc !== null && wartosc !== '')
+                .map(([klucz, wartosc]) => `<tr><th>${bezpiecznie(klucz)}</th><td>${bezpiecznie(wartosc)}</td></tr>`)
+                .join('');
+            warstwa.bindPopup(wiersze ? `<table class="popup">${wiersze}</table>` : 'Obiekt');
         }
     }).addTo(map);
 

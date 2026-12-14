@@ -9,6 +9,7 @@ import geopandas as gpd
 import pandas as pd
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
+from openai import RateLimitError
 
 import config
 from dane import opisz_dane, wczytaj_dane
@@ -58,6 +59,15 @@ def przygotuj_wynik(result):
     return {"typ": "tekst", "dane": str(result)}
 
 
+def wyslij_do_modelu(llm, wiadomosci):
+    # wysyła rozmowę do modelu; przy limicie zapytań Groq (błąd 429) czeka 10 s i próbuje jeszcze raz
+    try:
+        return llm.invoke(wiadomosci)
+    except RateLimitError:
+        time.sleep(10)
+        return llm.invoke(wiadomosci)
+
+
 def zapisz_log(log):
     # zapisuje wszystkie zapytania do folderu z logami
     config.FOLDER_LOGOW.mkdir(exist_ok=True)
@@ -86,7 +96,10 @@ def zapytaj(pytanie, model=config.MODELE[0]):
     for proba in range(1, config.MAX_PROB + 1):
         #1 model odpowiada - pisze kod
         try:
-            odpowiedz = llm.invoke(wiadomosci)
+            odpowiedz = wyslij_do_modelu(llm, wiadomosci)
+        except RateLimitError:
+            blad = "Przekroczono limit zapytań do modelu (darmowe konto Groq). Odczekaj minutę i spróbuj ponownie."
+            break
         except Exception as e:
             blad = f"Błąd połączenia z modelem: {e}"
             break

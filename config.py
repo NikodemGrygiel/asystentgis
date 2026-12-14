@@ -25,6 +25,7 @@ with open(FOLDER_PROJEKTU / "konfiguracja.yaml", encoding="utf-8") as plik:
 
 MODELE = KONFIGURACJA["modele"]
 MAX_PROB = KONFIGURACJA["max_prob"]
+PRZYKLADY = KONFIGURACJA.get("przyklady", [])
 UKLAD = KONFIGURACJA["uklad"]
 WARSTWY = KONFIGURACJA["warstwy"]
 PROMPT = KONFIGURACJA["prompt"]

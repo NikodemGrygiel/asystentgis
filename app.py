@@ -16,8 +16,12 @@ def strona_glowna():
 
 @app.route("/api/info")
 def info():
-    # lista modeli i opis dostępnych danych - strona pokazuje je w panelu
-    return jsonify({"modele": config.MODELE, "warstwy": opis_dla_uzytkownika(DANE)})
+    # modele, opis dostępnych danych i przykładowe pytania - strona pokazuje je w panelu
+    return jsonify({
+        "modele": config.MODELE,
+        "warstwy": opis_dla_uzytkownika(DANE),
+        "przyklady": config.PRZYKLADY,
+    })
 
 
 @app.route("/api/analyze", methods=["POST"])

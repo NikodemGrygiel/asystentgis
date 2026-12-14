@@ -14,6 +14,14 @@ modele:
 # ile razy model może poprawiać swój kod
 max_prob: 5
 
+# przykładowe pytania - pokazywane w panelu do kliknięcia
+przyklady:
+  - Pokaż apteki w Lublinie
+  - Ile jest aptek całodobowych w województwie lubelskim?
+  - Ile gmin miejskich jest w województwie lubelskim?
+  - Pokaż gminy powiatu lubelskiego
+  - Które 10 gmin w województwie lubelskim ma najwięcej aptek?
+
 # układ współrzędnych, do którego przeliczane są wszystkie warstwy (2180 = PL-1992, metry)
 uklad: 2180
 
