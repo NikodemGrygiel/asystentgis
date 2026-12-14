@@ -16,11 +16,11 @@ max_prob: 5
 
 # przykładowe pytania - pokazywane w panelu do kliknięcia
 przyklady:
-  - Pokaż apteki w Lublinie
-  - Ile jest aptek całodobowych w województwie lubelskim?
-  - Ile gmin miejskich jest w województwie lubelskim?
-  - Pokaż gminy powiatu lubelskiego
-  - Które 10 gmin w województwie lubelskim ma najwięcej aptek?
+  - Pokaż apteki całodobowe w Lublinie
+  - Pokaż apteki w odległości do 5 km od granicy gminy Bełżyce
+  - Pokaż gminy w województwie lubelskim, w których nie ma żadnej apteki
+  - Pokaż województwa sąsiadujące z województwem lubelskim
+  - Pokaż gminy miejskie w województwie lubelskim
 
 # układ współrzędnych, do którego przeliczane są wszystkie warstwy (2180 = PL-1992, metry)
 uklad: 2180
