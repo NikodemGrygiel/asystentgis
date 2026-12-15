@@ -1,8 +1,5 @@
 # Konfiguracja Asystenta GIS
-#
-# Tutaj opisujesz modele, dane i prompt. Kod aplikacji nie wie nic o aptekach
-# ani gminach - wszystko o danych jest w tym pliku. Żeby użyć innych danych:
-# wrzuć pliki do folderu data/ i opisz je w sekcji "warstwy".
+
 
 
 # modele do wyboru w aplikacji (pierwszy jest domyślny)
@@ -22,12 +19,11 @@ przyklady:
   - Pokaż województwa sąsiadujące z województwem lubelskim
   - Pokaż gminy miejskie w województwie lubelskim
 
-# układ współrzędnych, do którego przeliczane są wszystkie warstwy (2180 = PL-1992, metry)
+# układ współrzędnych, do którego przeliczane są wszystkie warstwy 
 uklad: 2180
 
 
 # WARSTWY DANYCH
-# Nazwa warstwy (np. apteki) to nazwa zmiennej w kodzie, który pisze model.
 #   plik       - plik w folderze data/ (GeoJSON, SHP, GPKG...)
 #   opis       - krótki opis, widoczny dla użytkownika w panelu i dla modelu
 #   kolumny    - które kolumny zostawić i jak je nazwać ("nazwa w pliku": nowa_nazwa)
@@ -75,8 +71,7 @@ warstwy:
 
 
 # PROMPT - instrukcja dla modelu
-# W miejsce {opis_danych} aplikacja wstawia opis warstw z sekcji powyżej
-# (opis, uwagi, kolumny i przykładowe wartości).
+
 
 prompt: |
   Jesteś asystentem GIS. Zamieniasz pytanie użytkownika na kod w Pythonie (GeoPandas).
